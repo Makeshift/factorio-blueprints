@@ -9,12 +9,13 @@ Based on the example from the redruin1/factorio-draftsman repository.
 from draftsman.blueprintable import Blueprint
 from draftsman.constants import Direction
 from draftsman.entity import ConstantCombinator, DisplayPanel, DeciderCombinator, Lamp
+from draftsman.signatures import SignalID
 
 
 def create_example_blueprint():
     """Create a simple example blueprint with entities and circuit connections."""
     # Create new Blueprint instance
-    blueprint = Blueprint()
+    blueprint = Blueprint()  # type: ignore[call-arg]
     blueprint.label = "Example Blueprint"
     blueprint.description = "A simple blueprint demonstrating draftsman capabilities."
     blueprint.version = (2, 0)  # For Factorio version 2.0
@@ -25,15 +26,21 @@ def create_example_blueprint():
         signal_string = f"signal-{char.upper()}"
         
         # Create constant combinator
-        constant_combinator = ConstantCombinator(tile_position=(i - 2, 0))
+        constant_combinator = ConstantCombinator(
+            "constant-combinator",
+            tile_position=(i - 2, 0)  # type: ignore[arg-type]
+        )
         section = constant_combinator.add_section()
         section.set_signal(index=0, name=signal_string, count=0)
         blueprint.entities.append(constant_combinator)
         
         # Create display panel
-        display_panel = DisplayPanel(tile_position=(i - 2, 1))
-        display_panel.icon = signal_string
-        display_panel.always_show_in_alt_mode = True
+        display_panel = DisplayPanel(
+            "display-panel",
+            tile_position=(i - 2, 1),  # type: ignore[arg-type]
+            icon=signal_string,
+            always_show_in_alt_mode=True
+        )
         blueprint.entities.append(display_panel)
 
     # Add a simple blinking lamp circuit
@@ -78,7 +85,7 @@ def create_example_blueprint():
     # Configure the lamp
     blinker: Lamp = blueprint.entities["blinker"]  # type: ignore
     blinker.circuit_enabled = True
-    blinker.set_circuit_condition("signal-red", "=", 60)
+    blinker.set_circuit_condition(SignalID(name="signal-red", type="virtual"), "=", 60)
     blinker.use_colors = True
 
     # Create circuit connections
