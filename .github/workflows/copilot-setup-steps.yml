@@ -38,7 +38,7 @@ jobs:
 
       - name: Run type checking with pyright
         run: |
-          uv run pyright example_blueprint.py || true
+          uv run pyright example_blueprint.py
 
       - name: Display setup information
         run: |
